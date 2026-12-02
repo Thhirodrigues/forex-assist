@@ -5,6 +5,9 @@
 //| sinal. SO DEMO. Comeca em MODO ENSAIO (SoLog=true): so escreve no|
 //| log o que FARIA, sem enviar ordens.                              |
 //| Nao fecha nem altera posicoes (TP/SL fecham). Nao envia dados.   |
+//| v1.31 (01/12/2026): a regra "uma posicao por simbolo" ignora as  |
+//|   posicoes do XM_Ouro (magico 20261201), para os dois rodarem    |
+//|   lado a lado no ouro (pre-registro 6.81)                         |
 //| v1.30 (25/11/2026): item da fila com 9o campo "M" = materia-prima|
 //|   ou indice; usa o LOTE DO SINAL (risco), com teto LoteMaxMaterias|
 //| v1.20 (23/11/2026): GESTAO de risco, cada grupo com 3 modos      |
@@ -18,10 +21,12 @@
 //| Ver DOCUMENTACAO/XM-EXECUTOR.md                                  |
 //+------------------------------------------------------------------+
 #property copyright "Forex Assist"
-#property version   "1.30"
+#property version   "1.31"
 #property description "Executor de sinais do app na conta DEMO (comeca em modo ensaio)"
 
 #include <Trade\Trade.mqh>
+
+#define MAGICO_XM_OURO 20261201   // posicoes do XM_Ouro.mq5 (6.81) nao contam para "uma por simbolo"
 
 input string FirebaseProjeto   = "forex-assist-lab";   // projeto Firebase (laboratorio)
 input string FirebaseApiKey    = "AIzaSyCShYzOaXiQTLfmArT5h8t7IeUTGEacUFc";      // chave web (publica por desenho)
@@ -102,7 +107,8 @@ bool TemPosicaoNoSimbolo(const string sym)
      {
       ulong tk = PositionGetTicket(i);
       if(tk == 0) continue;
-      if(PositionGetString(POSITION_SYMBOL) == sym) return true;   // qualquer posicao (inclusive manual): uma por par
+      if(PositionGetInteger(POSITION_MAGIC) == MAGICO_XM_OURO) continue;   // o XM_Ouro roda lado a lado (6.81)
+      if(PositionGetString(POSITION_SYMBOL) == sym) return true;   // qualquer outra posicao (inclusive manual): uma por par
      }
    return false;
   }
@@ -411,7 +417,7 @@ int OnInit()
    Print("XM_Executor iniciado em modo ", (SoLog ? "ENSAIO (nao envia ordens)" : "REAL NA DEMO (envia ordens)"),
          ". Lote ", DoubleToString(LoteFixo, 2), ", maximo ", MaxPosicoes, " posicoes, sinal valido por ", MaxIdadeSinalSeg, " s, derrapagem maxima ",
          DoubleToString(MaxDerrapagemFracSL * 100.0, 0), "% do SL.");
-   Print("XM_Executor v1.30 gestao: exposicao modo ", ModoExposicao, " (max ", MaxPorMoeda, " por moeda, pausa 17h-19h ", (PausaRolloverBrt ? "sim" : "nao"),
+   Print("XM_Executor v1.31 gestao: exposicao modo ", ModoExposicao, " (max ", MaxPorMoeda, " por moeda, pausa 17h-19h ", (PausaRolloverBrt ? "sim" : "nao"),
          "), perda do dia modo ", ModoPerdaDia, " (-", DoubleToString(PerdaDiaUsd, 2), "), meta do dia modo ", ModoMetaDia, " (+", DoubleToString(MetaDiaUsd, 2),
          "). Modos: 0 desligado, 1 so registra, 2 bloqueia.");
    return INIT_SUCCEEDED;

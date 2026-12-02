@@ -44,7 +44,9 @@ for (const [a, b] of [["{", "}"], ["(", ")"], ["[", "]"]]) {
     assert.strictEqual(limpo.split(a).length, limpo.split(b).length, `${a}${b} desbalanceado`);
 }
 // ---- v1.20: gestão de risco (modos 0 desligado / 1 só registra / 2 bloqueia) ----
-assert.ok(/#property version\s+"1\.30"/.test(src), "versão 1.30");
+assert.ok(/#property version\s+"1\.31"/.test(src), "versão 1.31");
+// v1.31 (6.81): posições do XM_Ouro (mágico 20261201) não bloqueiam o executor no ouro; as demais (inclusive manuais) continuam bloqueando
+assert.ok(/#define MAGICO_XM_OURO 20261201/.test(codigo) && /POSITION_MAGIC\) == MAGICO_XM_OURO\) continue;/.test(codigo), "lado a lado com o XM_Ouro");
 assert.ok(/input int\s+ModoExposicao\s*=\s*1;/.test(codigo) && /input int\s+ModoMetaDia\s*=\s*1;/.test(codigo) && /input int\s+ModoPerdaDia\s*=\s*1;/.test(codigo), "exposição, perda e meta: TODOS só REGISTRAM por padrão (o usuário decidiu em 23/11: 'não quero que bloqueie ainda por perda')");
 assert.ok(/input int\s+MaxPorMoeda\s*=\s*2;/.test(codigo) && /input double PerdaDiaUsd\s*=\s*15\.0;/.test(codigo) && /input double MetaDiaUsd\s*=\s*10\.0;/.test(codigo) && /input bool\s+PausaRolloverBrt\s*=\s*true;/.test(codigo), "limites aprovados");
 const iGestao = codigo.indexOf("RegrasExposicao(sym, compra)", codigo.indexOf("string motivoExp"));

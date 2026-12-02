@@ -1374,7 +1374,7 @@ Total 68 de 70 (97,1%). As 2 divergências são da época sem spread e são amba
 
 **Pendente, registrado (não decidido):** (1) o atraso de ~100 s entre a vela e a ordem, em entradas de impulso com alvo de 4 a 5 dólares de preço no ouro, gera derrapagens do tamanho do alvo; (2) "lote/alvo proporcional à qualidade do sinal" exige primeiro provar que alguma medida de qualidade prevê o resultado: proposta é pré-registrar uma política virtual (como P2/P3) e comparar com ~100 sinais, sem mexer na ordem real.
 
-### 6.81 RASCUNHO de pré-registro: sinal do OURO calculado dentro do MT5 (execução sem atraso) — escrito em 01/12/2026, ANTES de qualquer código ou dado; aguarda 2 decisões do usuário
+### 6.81 Pré-registro: sinal do OURO calculado dentro do MT5 (execução sem atraso) — escrito em 01/12/2026, ANTES de qualquer dado do EA novo
 
 **Pedido do usuário (01/12):** tirar mais do ouro; escolheu "sinal dentro do MT5" entre as duas propostas. Observação dele no mesmo dia: nas páginas de copytrade da XM a maioria das operações de ouro é de madrugada.
 
@@ -1395,6 +1395,11 @@ Passou E1–E3: a execução fica aprovada para o ouro. **Isso NÃO é veredito 
 
 **Pré-requisitos declarados:** o PC e o MT5 ligados (30/11 quase inteiro perdido com o PC desligado); o usuário compila e anexa o EA pela GUI do MetaEditor; o EA novo não usa token nem envia nada para fora na primeira versão (só opera na demo e grava o arquivo local, que a sessão local lê).
 
-**Decisões pendentes do usuário (antes de virar pré-registro fechado):**
-1. Durante o teste, o ouro do executor atual: (a) continua ligado também, com as duas posições lado a lado (comparação pareada no mesmo sinal; exposição em ouro dobra, ~US$ 8 de risco somado no lote mínimo), ou (b) o executor atual deixa de abrir ouro e a comparação é contra o período 25/11–01/12.
-2. Só ouro agora (proposto), ou já incluir petróleo e Nasdaq no EA novo.
+**Decisões (01/12/2026):** (1) o usuário escolheu **lado a lado**: o executor atual continua abrindo o ouro dos sinais do app e o EA novo abre o seu, com número mágico próprio (20261201); comparação pareada no mesmo sinal, risco somado no ouro de ~US$ 8 no lote mínimo. (2) **Só ouro** (a proposta; o usuário respondeu só à pergunta 1, então petróleo e Nasdaq ficam para depois, se ele pedir).
+
+**Implementação (01/12/2026, antes de qualquer dado):**
+- `mt5/XM_Ouro.mq5` v1.00: regra copiada de `lab/materias.js` em constantes fixas (mudar = novo pré-registro); janela de 1.441 velas M1 fechadas por `CopyRates`; decide na virada da vela (tick do gráfico ou checagem a cada 1 s); não entra se a vela nova já tem mais de 30 s (EA ligado no meio da vela) nem se já há posição DELE no ouro (`OCUPADO`); grava uma linha por vela de :29/:59, inclusive `SEM_SINAL` (serve para saber quando esteve ligado), em `MQL5FilesXM_Ouro_decisoes.csv`. Só demo, sem internet, sem token; começa em ENSAIO (`SoLog = true`), como o executor. **A contagem de E1–E4 começa quando o usuário passar `SoLog` para `false`**; as linhas de ensaio servem só para conferir E1 antes.
+- `mt5/XM_Executor.mq5` v1.31: a regra "uma posição por símbolo" passa a ignorar as posições do mágico 20261201 (senão o EA novo, que entra antes, bloquearia o executor no ouro e não haveria par). Todas as outras posições, inclusive manuais, continuam bloqueando.
+- `scripts/xm/ouro-paridade.js`: calcula E1–E3 a partir do CSV do EA e da exportação M1 do GOLD. Detalhes fixados agora: E1 conta só instantes em que o EA registrou linha e em que pelo menos um dos dois (EA ou offline) deu sinal; sinais do offline com o EA desligado são reportados à parte (cobertura, não paridade); em E2, `OCUPADO` fica fora do denominador (é o desenho "uma por vez"), e `FALHOU`, `ATRASADO`, `STOP_PERTO` e `SEM_PRECO` contam como não executados.
+- Teste (`mt5/ouro.test.js`): o algoritmo do EA, transcrito em JS na mesma ordem, decide igual ao avaliador offline em 1.576 decisões de :29/:59 (84 sinais) das velas M1 arquivadas do GOLD (05/10–24/11). É paridade de CÓDIGO (nenhum resultado foi olhado); a do MQL5 compilado só o E1 ao vivo mostra.
+- Diferença conhecida e aceita: o EA usa o fuso do servidor do momento; o offline usa a regra de horário de verão da XM. Só diverge na troca de horário (março/outubro), fora do período deste teste.
