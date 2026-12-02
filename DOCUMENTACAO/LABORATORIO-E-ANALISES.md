@@ -1413,3 +1413,18 @@ Passou E1–E3: a execução fica aprovada para o ouro. **Isso NÃO é veredito 
 - o app exige TP + spread da tabela e dispara o SL em SL − spread sobre o PRÓPRIO preço de entrada (AJUSTE-117). Ex.: GBP/JPY, o app precisava de 209,187 e o TP da XM era 209,139 (bid); USD/CHF, o app parou em 0,84507 e o SL da XM exigia ~0,84460.
 
 **Leitura:** em 6.76 a concordância depois do spread era 17/17; hoje foi 7/11, sempre contra o app. Pode ser dia ruim (amostra de um dia) ou um viés pessimista sistemático (tabela de spread maior que o real fora do rollover, somada à fonte de preço). Não se decide com um dia. **Próximo passo combinado em 6.76:** repetir o rejulgamento com M5 da XM (`xm-concordancia.yml`) com ~100 sinais da época com spread (23/11 em diante); se o viés se confirmar, as opções são ajustar a tabela de spread ou a opção C da 6.75 (julgar com as barras da própria XM). Nada foi mudado no app.
+
+### 6.83 Rejulgamento com M5 da XM até 01/12 (02/12/2026; `xm-concordancia.yml` run 46799906680 na branch `claude/sessao-local-xm`; 145 sinais de 19/11 a 01/12; DESCRITIVO) — resolve a dúvida de 6.82
+
+**Dados:** M5 dos 10 pares exportados do MT5 em 02/12 00:03 BRT (desde 19/11), juntados ao arquivo; a sobreposição com o arquivo antigo foi 99,9% idêntica (1.177 de 1.178 barras por par).
+
+| época | sinais | decididos nos dois | concordam | app WIN / XM LOSS | app LOSS / XM WIN |
+|---|---|---|---|---|---|
+| sem spread no app (até 23/11) | 62 | 53 | 51 (96,2%) | 2 | 0 |
+| **com spread no app (23/11 a 01/12)** | 83 | 82 | **80 (97,6%)** | 0 | 2 |
+
+Divergências da época com spread: GBP/JPY de 24/11 e USD/CHF de 25/11 (app LOSS, preço da XM WIN). Mais 1 "app fechado x XM aberto": o USD/CHF de 01/12 12:30 (app LOSS, preço da XM ainda aberto, igual à conta real).
+
+**O que isso diz sobre 6.82:** dos 4 sinais de 01/12 que diferiram da conta real, só o USD/CHF difere do PREÇO da XM. AUD/USD 01:05, GBP/JPY 04:01 e GBP/USD 11:40 dão o mesmo resultado do app quando julgados com o preço da XM a partir da vela do sinal; a conta real deu diferente porque o executor entrou de 1 a 2 min depois, a um preço 1 a 2,7 pips melhor, e mede alvo e stop a partir desse preço. **É ruído de execução (sorte de preenchimento), não erro do app**, e pode ir para qualquer lado (em 25/11 os pulos por derrapagem foram o lado ruim).
+
+**Leitura:** o app julga como o preço da XM em ~98% dos sinais. As 2 divergências da época com spread vão contra o app, uma inclinação pessimista pequena demais para mexer na tabela de spread (2 casos). **Decisão:** nada muda no app; a diferença app x conta real vem do momento e do preço de entrada do executor (o XM_Ouro de 6.81 ataca isso no ouro). Repetir com ~200 sinais da época com spread.
