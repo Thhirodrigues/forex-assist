@@ -1373,3 +1373,28 @@ Total 68 de 70 (97,1%). As 2 divergências são da época sem spread e são amba
 **Correção de 01/12/2026 (erro meu no texto acima, declarado):** os números "empate exige ~75% / ~56% / ~54% de acerto" estão ERRADOS (fórmula mal aplicada). Nessa simulação o ganho e a perda são ±X já líquidos do spread (medidos do preço de entrada pago), então o empate é **50% em qualquer X**. O que o spread muda é o acerto de uma entrada ao acaso: teórico ≈ 25% (X = 2 spreads), 33% (3), 40% (5), 44% (8), 46% (12), 47% (20); medido no GOLD 24,5 / 33,6 / 41,3 / 43,5 / 46,2 / 46,8%. A conclusão (alvo curto no preço é pior; alvo pequeno em dólar se faz com lote menor) **continua valendo**. Também declarado: o estudo de oscilação e a rodada offline 06/10–24/11 foram feitos **sem pré-registro**, contra a regra do projeto; valem só como descrição, não como teste. E na conversa de 25/11 foi dito que o lote do US100 "antes seria 0,20 a 0,50": sem base, pois com T real de ~24–40 pontos o lote a US$ 5 de risco já seria quase sempre 0,10 (risco real de ~US$ 2,4–4).
 
 **Pendente, registrado (não decidido):** (1) o atraso de ~100 s entre a vela e a ordem, em entradas de impulso com alvo de 4 a 5 dólares de preço no ouro, gera derrapagens do tamanho do alvo; (2) "lote/alvo proporcional à qualidade do sinal" exige primeiro provar que alguma medida de qualidade prevê o resultado: proposta é pré-registrar uma política virtual (como P2/P3) e comparar com ~100 sinais, sem mexer na ordem real.
+
+### 6.81 RASCUNHO de pré-registro: sinal do OURO calculado dentro do MT5 (execução sem atraso) — escrito em 01/12/2026, ANTES de qualquer código ou dado; aguarda 2 decisões do usuário
+
+**Pedido do usuário (01/12):** tirar mais do ouro; escolheu "sinal dentro do MT5" entre as duas propostas. Observação dele no mesmo dia: nas páginas de copytrade da XM a maioria das operações de ouro é de madrugada.
+
+**Problema medido (logs reais do executor, 25/11 a 01/12):** o sinal sai do scanner (GitHub, a cada 5 min) e chega ao MT5 com 60 a 390 s de atraso; dos 33 sinais de matérias-primas que chegaram ao executor, 11 foram PULADOS por derrapagem (> 25% do stop) e o ouro, quando ganha, costuma bater o alvo em 1 a 2 min (aba Mat. do app). Os pulados são justamente os que andaram a favor antes da ordem, então a conta real recebe um subconjunto enviesado e piorado dos sinais.
+
+**O que muda (só a EXECUÇÃO; a regra do sinal é a MESMA de 6.78/6.78-B):** um EA novo (`mt5/XM_Ouro.mq5`, número mágico próprio) roda no gráfico do GOLD e, no fechamento de cada vela M1 de :29 e :59, aplica as mesmas funções de `lab/materias.js` (`candidatoEm`, `dimensionar`, `lotePorRisco`: ER ≥ 0,30 em 60 velas, |net| ≥ 4 spreads, filtro de spread, fora de 17h–18h BRT, T = max(0,5 × R15; 8 × spread mediano), S = T, lote pelo risco com o mínimo de 0,01), usando as velas M1 e o spread por vela do próprio terminal (a mesma fonte do exportador). Entra a mercado no primeiro tick da vela seguinte, com TP = T e SL = S a partir do preço executado. Uma posição de ouro por vez, perda sempre realizada, sem preço médio. Grava cada decisão (hora, direção, T, S, lote, preço de referência, preço executado, atraso em s) num arquivo local para conferência. Conta DEMO apenas.
+
+**Hipótese (H-A, de execução, não de lucro):** executar dentro do MT5 elimina o atraso e os pulos, e o resultado real por sinal fica igual ao julgamento virtual (velas M1 da XM).
+
+**Critérios (fixos agora; avaliados com ≥ 30 sinais de ouro do EA novo, ≥ 10 dias de mercado):**
+- E1 Paridade: ≥ 95% das decisões do EA iguais às do avaliador offline sobre as mesmas velas (mesma vela, mesma direção, T igual até 1 tick). Diferença maior = defeito de implementação, não resultado.
+- E2 Velocidade: atraso mediano vela → ordem ≤ 5 s; ≥ 90% dos sinais executados (recusa da corretora conta como não executado).
+- E3 Derrapagem: mediana de |preço executado − abertura da vela seguinte| ≤ 1 spread mediano.
+- E4 Aderência (descritivo, com IC): média de (R real − R virtual) por sinal pareado; comparada à do executor atual no mesmo período.
+Passou E1–E3: a execução fica aprovada para o ouro. **Isso NÃO é veredito de lucro:** o veredito da regra continua sendo o de 6.78 (C1–C4, ≥ 300 operações, ~22/12 em diante), e se a regra não tiver vantagem, executar mais rápido só faz a conta real perder igual ao virtual em vez de pior. O ganho garantido é parar de perder entradas boas por atraso e ter a base para testar regras mais rápidas depois.
+
+**H-B (madrugada, só DESCRITIVO):** R médio dos sinais de ouro com hora de Brasília entre 21h00 e 05h59 contra os demais. Janela escolhida DEPOIS de ver 7 sinais no app (5 wins e 2 losses de madrugada) e o comentário do usuário sobre o copytrade; por isso **só contam sinais posteriores a 01/12/2026**, e nada é aprovado com ela: com ~1,5 sinal de ouro por dia, chegar a ~100 por lado leva meses. Será reportada junto com o veredito de 6.78.
+
+**Pré-requisitos declarados:** o PC e o MT5 ligados (30/11 quase inteiro perdido com o PC desligado); o usuário compila e anexa o EA pela GUI do MetaEditor; o EA novo não usa token nem envia nada para fora na primeira versão (só opera na demo e grava o arquivo local, que a sessão local lê).
+
+**Decisões pendentes do usuário (antes de virar pré-registro fechado):**
+1. Durante o teste, o ouro do executor atual: (a) continua ligado também, com as duas posições lado a lado (comparação pareada no mesmo sinal; exposição em ouro dobra, ~US$ 8 de risco somado no lote mínimo), ou (b) o executor atual deixa de abrir ouro e a comparação é contra o período 25/11–01/12.
+2. Só ouro agora (proposto), ou já incluir petróleo e Nasdaq no EA novo.
