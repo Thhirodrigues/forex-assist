@@ -99,4 +99,14 @@ assert.strictEqual(v.veredito, "REPROVADA"); assert.ok(!v.c2 && !v.c3);
 // positivo no total mas negativo numa das metades = C4 reprova
 const metade = [...mk(60, 0.9, -0.9, 0), ...mk(60, -0.1, 0.1, 1000)];
 v = n.julgarNiveis(metade, icDias); assert.ok(!v.c4, JSON.stringify(v));
+// 11) OURO: o dia de servidor comeca as 01:00 (sem as 12 primeiras velas M5). Com os horarios dos pares o dia seria descartado; com PARAMS_OURO o mesmo setup aparece
+const ouroB = [...diaAnterior(D0).slice(12), ...diaVenda(D0 + 86400, "alvo").slice(12)];
+assert.strictEqual(ouroB[0].ts % 86400, 3600, "dia do ouro abre as 01:00");
+assert.strictEqual(n.gerarSetups(ouroB).length, 0, "com os horarios dos pares o ouro nao opera (abertura 01:00 > 00:15)");
+const so = n.gerarSetups(ouroB, { params: n.PARAMS_OURO });
+assert.strictEqual(so.length, 1, JSON.stringify(so)); assert.strictEqual(so[0].lado, "V");
+const opo = n.operacao(ouroB, so[0]); assert.ok(opo && opo.real.estado === "WIN", JSON.stringify(opo && opo.real));
+// os horarios do ouro nao mudam nada nos demais parametros
+assert.deepStrictEqual({ ...n.PARAMS_OURO, ABRE_ATE_S: 0, VARRE_DE_S: 0 }, { ...n.PARAMS, ABRE_ATE_S: 0, VARRE_DE_S: 0 });
+assert.strictEqual(n.NIVEL_IC, 0.9875);
 console.log("niveis: OK");

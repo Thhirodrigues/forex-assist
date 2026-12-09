@@ -16,4 +16,7 @@ jobs:
           node-version: 20
       - run: npm ci --no-audit --no-fund
       - run: node lab/niveis.test.js
-      - run: node lab/niveis.js DOCUMENTACAO/arquivo-xm/xm_barras_M5_*.csv
+      # braco PARES: os 10 pares (arquivos .csv.gz do historico exportado; sem arquivo = so avisa)
+      - run: node lab/niveis.js DOCUMENTACAO/arquivo-xm/historico/pares/xm_barras_M5_*.csv.gz
+      # braco OURO (emenda 1 de 6.84): julgado SEPARADO dos pares, com os horarios proprios do ouro
+      - run: node lab/niveis.js --ouro DOCUMENTACAO/arquivo-xm/historico/ouro/xm_barras_M5_GOLD.csv.gz
