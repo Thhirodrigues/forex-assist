@@ -1,0 +1,19 @@
+name: Lab - Familia de sinal NIVEIS do dia anterior (pre-registro 6.84; somente leitura)
+
+# Criterios fixos em lab/niveis.js (funcao julgarNiveis). Le apenas os CSVs M5 do arquivo da XM; nao grava nada, nao manda push,
+# nao toca no sinal oficial. Rodar UMA vez com amostra suficiente (ver 6.84); com amostra insuficiente o script so imprime contagem.
+on:
+  workflow_dispatch:
+
+jobs:
+  niveis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci --no-audit --no-fund
+      - run: node lab/niveis.test.js
+      - run: node lab/niveis.js DOCUMENTACAO/arquivo-xm/xm_barras_M5_*.csv
