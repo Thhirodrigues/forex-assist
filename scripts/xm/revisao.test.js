@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { casar, resumirPares, chave, pipDe } = require("./revisao");
+const { casar, resumirPares, chave, pipDe, classificarSemXm, sobrepostos } = require("./revisao");
 const T = Date.UTC(2026, 11, 8, 12, 0, 0);
 const app = [
     { id: "a1", tipo: "FOREX", par: "EUR/USD", direcao: "BUY", tMs: T, status: "ENCERRADA", resultado: "WIN", usd: 5, lote: 0.1, precoEntrada: 1.1000 },
@@ -26,4 +26,16 @@ assert.strictEqual(s.razaoLoteXmSobreAppMediana, (0.1 + 1) / 2, "razao de lote X
 const dois = casar([app[0]], [xm[0], { ...xm[0], pos: "9", abertoUtc: xm[0].abertoUtc + 5 }]);
 assert.strictEqual(dois.pares.length, 1); assert.strictEqual(dois.xmSem.length, 1);
 assert.strictEqual(chave("EUR/JPY"), "EURJPY"); assert.strictEqual(chave("OILCash"), "OILCASH"); assert.strictEqual(pipDe("USDJPY"), 0.01);
+// por que nao virou operacao na XM
+const xmC = [
+    { simbolo: "GOLD", direcao: "BUY", abertoUtc: T / 1000 - 600, fechadoUtc: T / 1000 + 600 },
+    ...Array.from({ length: 12 }, (_, i) => ({ simbolo: "EURUSD" + (i % 1 ? "x" : ""), direcao: "BUY", abertoUtc: T / 1000 - 300, fechadoUtc: T / 1000 + 900 }))
+];
+assert.strictEqual(classificarSemXm({ par: "GOLD", tMs: T }, xmC), "SIMBOLO_OCUPADO");
+assert.strictEqual(classificarSemXm({ par: "GBP/JPY", tMs: T }, xmC), "MAX_POSICOES");
+assert.strictEqual(classificarSemXm({ par: "GBP/JPY", tMs: T }, xmC, { maxPos: 50 }), "OUTRO");
+assert.strictEqual(classificarSemXm({ par: "GBP/JPY", tMs: T + 10 * 3600e3 }, xmC, { maxPos: 50 }), "XM_SEM_ATIVIDADE");
+// sobreposicao no app: o segundo sinal do mesmo simbolo comeca com o primeiro ainda aberto
+const so = sobrepostos([{ id: "x1", par: "GOLD", tMs: T, fimMs: T + 3600e3 }, { id: "x2", par: "GOLD", tMs: T + 1800e3, fimMs: T + 2400e3 }, { id: "x3", par: "OILCash", tMs: T + 1800e3, fimMs: T + 2400e3 }]);
+assert.deepStrictEqual(so, ["x2"]);
 console.log("revisao: OK");
