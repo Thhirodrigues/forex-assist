@@ -34,7 +34,7 @@ const q = (a, p) => { if (!a.length) return null; const b = [...a].sort((x, y) =
 // resumo dos pareados
 function resumirPares(pares) {
     const dif = pares.filter(p => Number.isFinite(p.s.precoEntrada) && Number.isFinite(p.op.precoEntrada))
-        .map(p => (p.op.precoEntrada - p.s.precoEntrada) * (p.s.direcao === "BUY" ? -1 : 1) / pipDe(p.op.simbolo));   // + = a XM entrou PIOR que o app (compra mais cara / venda mais barata)
+        .map(p => (p.op.precoEntrada - p.s.precoEntrada) * (p.s.direcao === "BUY" ? 1 : -1) / pipDe(p.op.simbolo));   // + = a XM entrou PIOR que o app (compra mais cara / venda mais barata)
     const fechadas = pares.filter(p => p.s.status === "ENCERRADA" && (p.s.resultado === "WIN" || p.s.resultado === "LOSS"));
     const concorda = fechadas.filter(p => (p.s.resultado === "WIN") === (p.op.liquido > 0));
     const usdApp = fechadas.reduce((a, p) => a + (Number(p.s.usd) || 0), 0), usdXm = fechadas.reduce((a, p) => a + p.op.liquido, 0);
