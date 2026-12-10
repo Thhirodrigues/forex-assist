@@ -205,6 +205,13 @@ no dado e foi revertido).
 
 ---
 
+### Revisão app x XM e marcação `execucaoXm` (10/12/2026)
+
+- **Pinger parado de 06/12 17:50Z a 10/12 ~18:35Z.** Os dois cronjobs do cron-job.org (`forex-scanner-dispatch`, `forex-checker-dispatch`) estavam desativados com **401 Unauthorized** (token do GitHub expirado). Usuário gerou token novo (fine-grained, só `forex-assist`, Actions read/write, sem vencimento) e reativou; confirmado nos runs reais do GitHub: `workflow_dispatch` às 18:40:13Z e 18:45:12Z. Se parar de novo: olhar o painel do cron-job.org (status 401 = token).
+- **Revisão (`scripts/xm/revisao.js`, workflow `xm-revisao.yml`, somente leitura), desde 25/11:** 184 sinais do app vs 123 operações fechadas na XM; 123 pareadas; **61 sinais do app (33%) sem operação na XM**, todos marcados ENCERRADA/WIN/LOSS no app (+US$ 66,28 virtuais); 0 operações da XM sem sinal. Nos pareados o app soma −66,68 e a XM −9,02: o app fecha forex em ±US$ 5 nominal, a XM paga TP ≈ +4,7…+5,3 e SL −3,0…−9,4; 15 de 123 resultados invertem. Causas dos 61: 15 símbolo ocupado (executor abre 1 por símbolo; o app conta todos), 3 XM sem atividade, 43 não identificadas (candidatas: derrapagem > 25% do SL, gestão de risco/parada do dia se alguém pôs modo 2 no F7, PC desligado 29-30/11, bug OILCASH até 25/11) — **precisam do log "Experts" do MT5 para confirmar**.
+- **Marcação (`scripts/xm/marcar.js`, workflow `xm-marcar.yml`, manual com simulação por padrão):** grava em cada sinal só o campo novo `execucaoXm` (`EXECUTADA` com entrada/lote/resultado real da XM, ou `NAO_EXECUTADA` com motivo provável). Não altera nenhum campo existente nem o pipeline (checker e materias usam `update` por campo). O app mostra a caixa no cartão do forex (Risco do sinal) e das matérias-primas. Preenchido 15 dias em 10/12/2026 (113 executadas, 54 não). **Ainda não roda sozinho**: falta decidir ligar o gatilho automático depois de validar a tela com o usuário.
+- Totais do app (saldo, % de acerto) **não foram alterados**: continuam contando o virtual. Decisão pendente: se a RMI/contagens devem considerar só o executado.
+
 ## 1. Origem e evolução (por que o projeto existe, e por que mudou)
 
 Fonte: `WORKLOG_DEFINITIVO.md` (Partes 1 e 4), com reconciliação parcial
