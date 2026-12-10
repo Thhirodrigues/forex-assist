@@ -1,0 +1,37 @@
+name: XM - marcar nos sinais do app se viraram operacao na XM
+
+# Pedido do usuario (10/12/2026): "o app esta marcando operacoes feitas que nao aparecem na XM".
+# Grava SO o campo novo `execucaoXm` em `historico` e `historico_materias` (nao altera nenhum campo existente; scanner/sinal/RMI intactos).
+# Nesta fase e SO MANUAL (regra do projeto: validar os primeiros ciclos a mao antes de deixar rodando sozinho). Padrao = SIMULACAO (nao grava).
+on:
+  workflow_dispatch:
+    inputs:
+      aplicar:
+        description: 'Gravar de verdade? (false = so mostra o que gravaria)'
+        required: true
+        default: 'false'
+      dias:
+        description: 'Quantos dias para tras olhar'
+        required: true
+        default: '3'
+
+concurrency:
+  group: xm-marcar
+  cancel-in-progress: false
+
+jobs:
+  marcar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --omit=dev --no-audit --no-fund
+      - run: node scripts/xm/marcar.test.js && node scripts/xm/revisao.test.js
+      - name: Create Firebase Keys
+        run: |
+          echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > serviceAccount.json
+          echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT_LAB }}' > serviceAccountLab.json
+      - run: node scripts/xm/marcar.js --sempre --dias=${{ github.event.inputs.dias }} ${{ github.event.inputs.aplicar == 'true' && '--aplicar' || '' }}

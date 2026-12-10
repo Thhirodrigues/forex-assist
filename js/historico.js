@@ -864,6 +864,37 @@ function restaurarInfoSinaisAbertas() {
 // TP/SL não é gravado no sinal: é calculado aqui a partir da entrada e dos
 // pips de financeiro.tpPips/slPips (os mesmos que o checker usa pra fechar),
 // por isso aparece com "≈". Campo ausente (sinal antigo) -> "--".
+// XM (10/12/2026): `execucaoXm` e gravado por scripts/xm/marcar.js (so leitura aqui). Diz se o sinal virou operacao na conta demo da XM
+// e mostra o resultado REAL de la; o valor do app ao lado e o nominal (TP/SL fixos). Campo ausente = nada a afirmar (sinal antigo ou ainda sendo conferido).
+const XM_MOTIVO_TXT = {
+  SIMBOLO_OCUPADO: "já havia uma operação aberta nesse ativo na XM",
+  MAX_POSICOES: "limite de posições abertas da XM",
+  XM_SEM_ATIVIDADE: "a XM/MT5 estava sem atividade nesse período",
+  OUTRO: "motivo não identificado (derrapagem, gestão de risco, horário...)"
+};
+function execucaoXmHTML(sinal) {
+  const e = sinal && sinal.execucaoXm;
+  if (!e || !e.estado) return "";
+  const usd = v => `${v >= 0 ? "+" : "-"}$${Math.abs(Number(v)).toFixed(2)}`;
+  const caixa = (cor, titulo, detalhe) =>
+    `<div style="margin-top:8px; padding:8px 10px; border-radius:8px; border:1px solid ${cor}; font-size:12px; line-height:1.4;">` +
+    `<b>${titulo}</b>${detalhe ? `<div style="color:#bcc4d5; margin-top:2px;">${detalhe}</div>` : ""}</div>`;
+  if (e.estado === "NAO_EXECUTADA") {
+    return caixa("rgba(255,184,0,.55)", "⚪ Só sinal: não virou operação na XM",
+      `${XM_MOTIVO_TXT[e.motivo] || XM_MOTIVO_TXT.OUTRO}. O resultado acima é virtual (não aconteceu na conta).`);
+  }
+  if (e.estado === "EXECUTADA") {
+    const partes = [];
+    if (Number.isFinite(e.loteXm)) partes.push(`lote ${Number(e.loteXm).toFixed(2)}`);
+    if (Number.isFinite(e.entradaXm)) partes.push(`entrada XM ${e.entradaXm}`);
+    if (Number.isFinite(e.atrasoS)) partes.push(`${e.atrasoS}s depois do sinal`);
+    if (e.aberta) return caixa("rgba(80,200,120,.55)", "✅ Executada na XM · em andamento", partes.join(" · "));
+    if (Number.isFinite(e.usdXm)) partes.push(`fechou por ${e.motivoXm || "?"}`);
+    return caixa("rgba(80,200,120,.55)", `✅ Executada na XM · resultado real ${Number.isFinite(e.usdXm) ? usd(e.usdXm) : "--"}`, partes.join(" · "));
+  }
+  return "";
+}
+
 function blocoRiscoSinal(sinal, docId) {
 
   const fin = sinal.financeiro || {};
@@ -908,6 +939,7 @@ function blocoRiscoSinal(sinal, docId) {
         ${linha("Resultado", resultadoValor == null ? "--" : `${resultadoValor >= 0 ? "+" : "-"}$${Math.abs(Number(resultadoValor)).toFixed(2)}`, classeResultado)}
         ${linha("Saldo depois", sinal.saldoDepois == null ? "--" : "$" + Number(sinal.saldoDepois).toFixed(2), classeDepois)}
       </dl>
+      ${execucaoXmHTML(sinal)}
       <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,.10); font-size:12.5px;">
         <span>💲 Operação Real</span>
         <input type="checkbox"

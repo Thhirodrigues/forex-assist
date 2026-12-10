@@ -40,6 +40,19 @@ function mtPoliticaTexto(rotulo, p) {
     return `<span class="mt-pol ${p.estado === "WIN" ? "mt-ganho" : "mt-perda"}">${rotulo}: ${mtUsd(p.usd)} (${mtSinal(p.r, 2)} R)</span>`;
 }
 
+// XM (10/12/2026): campo `execucaoXm` gravado por scripts/xm/marcar.js (so leitura aqui); ausente = nada a afirmar.
+const MT_XM_MOTIVO = { SIMBOLO_OCUPADO: "já havia operação aberta nesse ativo na XM", MAX_POSICOES: "limite de posições da XM", XM_SEM_ATIVIDADE: "XM/MT5 sem atividade no período", OUTRO: "motivo não identificado (derrapagem, gestão de risco, horário...)" };
+function mtExecucaoXmHTML(d) {
+    const e = d.execucaoXm;
+    if (!e || !e.estado) return "";
+    if (e.estado === "NAO_EXECUTADA") return `<div class="mt-linha"><span>Na XM</span><b>⚪ só sinal: ${mtEsc(MT_XM_MOTIVO[e.motivo] || MT_XM_MOTIVO.OUTRO)} (resultado virtual)</b></div>`;
+    if (e.estado === "EXECUTADA") {
+        if (e.aberta) return `<div class="mt-linha"><span>Na XM</span><b>✅ executada · em andamento</b></div>`;
+        return `<div class="mt-linha"><span>Na XM</span><b>✅ executada · resultado real ${Number.isFinite(e.usdXm) ? mtUsd(e.usdXm) : "--"}${Number.isFinite(e.entradaXm) ? ` · entrada ${mtNum(e.entradaXm, 2)}` : ""}</b></div>`;
+    }
+    return "";
+}
+
 function mtCartaoHTML(d) {
     const f = d.financeiro || {}, compra = d.direcao === "BUY", aberto = d.status === "ABERTA";
     const fechou = d.status === "ENCERRADA" && (d.resultado === "WIN" || d.resultado === "LOSS");
@@ -61,6 +74,7 @@ function mtCartaoHTML(d) {
             <div class="mt-linha"><span>Stop</span><b>${mtNum(f.slPreco, 2)} (${mtTem(f.slUsd) ? mtUsd(-Math.abs(Number(f.slUsd))) : "—"})</b></div>
             <div class="mt-linha"><span>Entrada</span><b>${mtNum(d.precoEntrada, 2)}</b></div>
             ${resultado}
+            ${mtExecucaoXmHTML(d)}
         </div>
         ${pol}
     </div>`;
