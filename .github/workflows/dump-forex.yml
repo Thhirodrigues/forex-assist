@@ -1,0 +1,26 @@
+name: Exportar historico do forex e operacoes da XM (somente leitura, artefato)
+
+# Pedido do usuario (11/12/2026): analise das semanas ruins do forex. Le o `historico` oficial e o `xm_conta` do LAB; grava so um artefato JSON.
+on:
+  workflow_dispatch:
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --omit=dev --no-audit --no-fund
+      - name: Create Firebase Keys
+        run: |
+          echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > serviceAccount.json
+          echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT_LAB }}' > serviceAccountLab.json
+      - run: node scripts/relatorio/dump-forex.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forex-dump
+          path: saida/forex_dump.json
+          retention-days: 3
