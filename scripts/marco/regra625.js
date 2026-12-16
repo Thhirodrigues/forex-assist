@@ -60,6 +60,8 @@ function relatorio(historico, agoraMs = Date.now()) {
         janelas: [
             metricas(fe.slice(0, 100), "100 primeiras"), metricas(fe.slice(0, 200), "200 primeiras"),
             fe.length >= 400 ? metricas(fe.slice(0, 400), "400 primeiras (congelar contagem antes de olhar)") : { rot: "400 primeiras", n: 0, motivo: `faltam ${400 - fe.length}` },
+            // checagem do ~700 (6.37), mesma regra: janela = as 700 PRIMEIRAS por ordem de fechamento (a 700a fechou em 06/12/2026 23:20Z)
+            fe.length >= 700 ? metricas(fe.slice(0, 700), "700 primeiras (marco 6.37)") : { rot: "700 primeiras", n: 0, motivo: `faltam ${700 - fe.length}` },
             metricas(fe, `TODAS (${fe.length})`)
         ]
     };
