@@ -1,0 +1,19 @@
+name: Situacao dos testes em andamento (somente leitura)
+
+# Pedido do usuario (16/12/2026). Imprime so contagens/agregados de historico_materias, historico_ia e decisaoUsuario. Nao grava nada.
+on:
+  workflow_dispatch:
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --omit=dev --no-audit --no-fund
+      - name: Create Firebase Key
+        run: echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > serviceAccount.json
+      - run: node scripts/relatorio/status-testes.js
